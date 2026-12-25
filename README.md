@@ -2,7 +2,7 @@
 
 > **状态：已发布（开源首版）。** 中文名「丹青」，英文名「Orca Danqing」，GitHub 公开仓库：[suyn231-sudo/orca-danqing](https://github.com/suyn231-sudo/orca-danqing)，许可证 MIT。当前版本 0.10.0。
 
-**English abstract:** Orca Danqing (丹青) is a local-first Orca plugin (version 0.10.0) for prompt-to-image generation and reference-image editing. It provides six fixed size presets, reference-image editing (up to 16 images; up to 3 for Nano Banana), result history paging, save-as/export, and automatic Chinese/English UI. Image generation runs either through an OpenAI-compatible `gpt-image` relay using an installed `imagegen` CLI, or through Google Nano Banana using the local Antigravity CLI. The plugin talks to Orca only through the plugin bridge, opens no ports, collects no telemetry, and stores its own local state. This repository is the public open-source release of version 0.10.0 under the GitHub repository `suyn231-sudo/orca-danqing`.
+**English abstract:** Orca Danqing (丹青) is a local-first Orca plugin (version 0.10.0) for prompt-to-image generation and reference-image editing. It provides six fixed size presets, reference-image editing (up to 16 images; up to 3 for Nano Banana), result history paging, save-as/export, and automatic Chinese/English UI. Image generation runs either through an OpenAI-compatible `gpt-image` relay using an installed `imagegen` CLI, or through Google Nano Banana using the local Antigravity CLI. The plugin talks to Orca only through the plugin bridge, opens no ports, collects no telemetry, and stores its own local state. The same repository also bundles a reusable Agent Skill under `skill/` for command-line agents. This repository is the public open-source release of version 0.10.0 under the GitHub repository `suyn231-sudo/orca-danqing`.
 
 ---
 
@@ -10,6 +10,7 @@
 
 - [项目简介](#项目简介)
 - [功能特性](#功能特性)
+- [Agent Skill](#agent-skill)
 - [界面与截图](#界面与截图)
 - [环境要求与依赖清单](#环境要求与依赖清单)
 - [安装到 Orca](#安装到-orca)
@@ -42,6 +43,22 @@
 - **结果操作**：在当前窗口预览、复制图片（Windows）、另存为、删除（带 60 秒二次确认，只删除选中的那一张 PNG）。
 - **中英文界面**：跟随 Orca 语言自动切换中文/英文文案。
 - **本地优先**：提示词、参考图临时文件在任务完成后清除；任务缓存超过 7 天自动清理（最近一次任务除外）；无遥测、无端口。
+
+## Agent Skill
+
+仓库的 `skill/` 子目录提供可复用的 Agent Skill（兼容名 `orca-danqing-skill`，原独立仓库已合并到这里）：让能执行命令的 AI 或用户通过脚本调用本机 Antigravity Nano Banana 或 OpenAI gpt-image 中转来生图、按参考图改图。Skill 保留兼容脚本名 `scripts/danqing_image.py`、`scripts/cli_run.py`，以及环境变量 `DANQING_*` 和输出前缀 `danqing-`。
+
+- 完整规范：[skill/SKILL.md](skill/SKILL.md)
+- 安装与快速开始：[skill/README.md](skill/README.md)
+- 失败排查：[skill/pitfalls.md](skill/pitfalls.md)
+- 示例提示词：[skill/examples/prompts.md](skill/examples/prompts.md)
+
+离线单元测试（不访问网络、不调用真实生图、不消耗额度；在 `skill/` 目录内运行）：
+
+```bash
+cd skill
+python -m unittest discover -s tests -v
+```
 
 ## 界面与截图
 
@@ -253,6 +270,15 @@
 │  ├─ models.py              # 读取 OpenAI 兼容模型目录
 │  ├─ nano_banana.py         # 调用本机 Antigravity CLI
 │  └─ cli_run.py             # 兼容 gpt-image 2.5/2.6 的尺寸校验包装
+├─ skill/                    # Agent Skill（兼容名 orca-danqing-skill）
+│  ├─ SKILL.md               # Skill 操作规范
+│  ├─ README.md              # Skill 导航与安装
+│  ├─ pitfalls.md            # 失败排查与常见坑
+│  ├─ examples/prompts.md    # 示例提示词
+│  ├─ scripts/
+│  │  ├─ danqing_image.py    # 可复用生图脚本
+│  │  └─ cli_run.py          # imagegen CLI 尺寸校验包装
+│  └─ tests/test_danqing_image.py  # 离线单元测试
 ├─ docs/
 │  ├─ NAMING.md              # 名称审核记录与改名说明
 │  ├─ INSTALL.md             # 安装、升级、卸载、排错

@@ -14,6 +14,12 @@
 - 新增开源仓库文件：中文为主/英文摘要的 `README.md`、`LICENSE`（MIT）、`CHANGELOG.md`、`docs/`、`examples/`、`tools/apply-name.ps1`、`tools/check-release.ps1`、`requirements.txt`、`.gitignore`、`.gitattributes`，以及基础选项单元测试 `src/options.test.mjs`。
 - 对外名称确定为中文「丹青」、英文「Orca Danqing」，GitHub 公开仓库 `suyn231-sudo/orca-danqing`（MIT，版权主体 Suyn（苏烟））；候选名称与命名过程见 `docs/NAMING.md`。
 
+### 合并 Agent Skill（2026-12-26）
+
+- 将原独立仓库 `suyn231-sudo/orca-danqing-skill` 的 Skill 内容合并到 `skill/` 子目录（`SKILL.md`、`pitfalls.md`、`README.md`、`examples/`、`scripts/`、`tests/`），保留兼容 Skill 名 `orca-danqing-skill`、脚本名 `scripts/danqing_image.py` / `scripts/cli_run.py`、环境变量 `DANQING_*` 与输出前缀 `danqing-`。
+- 仓库统一为 `suyn231-sudo/orca-danqing`；合并验证后删除重复仓库 `orca-danqing-skill`，并把 profile README 中的两条 Danqing 链接合并为一条。
+- 根 README 增加「Agent Skill」章节；根 `.gitignore` 合并 Skill 的输出/缓存忽略规则；Skill 文档中的插件自动保存位置更新为 `STUDIO_OUTPUT_DIR`（默认 `~/Pictures/ImageStudio`），不再写死本机工作区目录。
+
 ### 功能（与本地已安装 0.10.0 一致）
 
 - 固定 6 项尺寸：`自动`、`1:1`（1024×1024）、`3:4`（960×1280）、`4:3`（1280×960）、`16:9`（1536×864）、`9:16`（864×1536）；所有模型共用同一列表与顺序。

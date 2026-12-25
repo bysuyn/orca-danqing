@@ -16,6 +16,12 @@ __pycache__/
 # Local output and runtime data
 output/
 generated/
+# Skill script outputs and local environments
+venv/
+env/
+out/
+danqing-output/
+*.tmp
 
 # OS / editor noise
 .DS_Store

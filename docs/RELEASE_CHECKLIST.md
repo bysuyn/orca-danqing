@@ -16,6 +16,13 @@
 - 未改动：`suyn231-sudo/suyn231-sudo` profile README、当前已安装的 `local.image-studio 0.10.0`、用户 `生成结果` 数据。
 - 提交哈希：见本仓库 `git log` 与发布时的交付报告。
 
+## Skill 合并记录（2026-12-26）
+
+- 将原独立仓库 `suyn231-sudo/orca-danqing-skill` 的 Skill 内容合并到 `skill/` 子目录；保留兼容 Skill 名 `orca-danqing-skill`、脚本名 `scripts/danqing_image.py` / `scripts/cli_run.py`、环境变量 `DANQING_*` 与输出前缀 `danqing-`。
+- 检查：`tools/check-release.ps1` 扫描 32 个文本文件，0 处问题；Skill 离线单元测试 22 项全部通过；`orca plugin validate . --json` 通过（名称「丹青」，版本 `0.10.0`）；`orca plugin test . --json` 7 项全部通过。
+- 本次合并验证后删除重复仓库 `suyn231-sudo/orca-danqing-skill`，并把 profile README 中两条 Danqing 链接合并为一条：[Orca Danqing · 丹青插件与生图 Skill](https://github.com/suyn231-sudo/orca-danqing)。
+- 提交哈希：见本仓库 `git log` 与当次交付报告。
+
 ## 后续发布流程（供新版本复核）
 
 ### 0. 发布前确认
