@@ -4,8 +4,10 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `orca-plugin.json` | 插件清单：id `image-studio`、版本 0.10.0、`execution: trusted-worker`、`capabilities: []`、一个 HTML 面板、入口 `src/worker.mjs` |
-| `src/worker.mjs` | 后台入口 `activate(orca)`：注册 `orca.panels.handle` 处理器，管理任务草稿/分块上传/启动、任务状态、模型偏好、历史位置、结果预览/导出/复制/删除、历史列表；解析 Python 路径与输出目录 |
+| `orca-plugin.json` | 插件清单：id `image-studio`、版本 0.10.1、`execution: trusted-worker`、`capabilities: []`、一个 HTML 面板、入口 `src/worker.mjs` |
+| `src/worker.mjs` | 后台入口 `activate(orca)`：注册 `orca.panels.handle` 处理器，管理任务草稿/分块上传/启动、任务状态、模型偏好、历史位置、结果预览/导出/复制/删除、历史列表 |
+| `src/platform.mjs` | 跨平台辅助：任务数据目录（Windows / macOS / Linux）、macOS `osascript` 剪贴板参数构造、Python 候选与 Pillow 探测 |
+| `src/platform.test.mjs` | 跨平台数据目录、剪贴板参数与 Python 探测单元测试（`orca plugin test . --json`） |
 | `src/options.mjs` | 模型与尺寸的唯一校验来源：`imageModels`、6 项 `sizes`、提示词中的尺寸/比例覆盖规则 |
 | `src/options.test.mjs` | 基础选项单元测试，通过 `orca plugin test . --json` 运行 |
 | `src/panel.html` / `panel.js` / `studio.css` | 面板 UI：提示词、参考图、模型/尺寸弹层、结果卡片、预览、删除确认、历史翻页、语言同步 |
@@ -22,7 +24,7 @@
 3. `studio.start`：检查没有运行中的任务、分块完整；写入 `prompt.txt`、`settings.json`、`ref-NN.bin`、初始 `state.json` 与 `latest`，启动 `render.py <job-dir> <output-dir>` 后立即返回。
 4. 面板轮询 `studio.status`；`render.py` 更新 `state.json`（`running`/`done`/`failed`），完成后面板刷新历史并显示结果。
 5. 历史：`studio.history` 扫描任务目录的 `state.json` 与输出目录中的对应 PNG；`studio.historyRead/Write` 持久化翻页位置。
-6. 结果操作：`studio.preview` 返回缩略图 base64；`studio.exportChunk` 分块导出原图；`studio.copy` 在 Windows 写剪贴板；`studio.confirmDelete` + `studio.delete` 二次确认删除。
+6. 结果操作：`studio.preview` 返回缩略图 base64；`studio.exportChunk` 分块导出原图；`studio.copy` 在 Windows 通过 PowerShell、在 macOS 通过 `/usr/bin/osascript` 写剪贴板（其他平台返回清晰不支持提示）；`studio.confirmDelete` + `studio.delete` 二次确认删除。
 
 ## 模型路由（render.py）
 
@@ -60,7 +62,7 @@
 
 ## 已知边界
 
-- 主要面向 Windows；剪贴板与 Antigravity 默认目录在 macOS/Linux 未验证。
+- 已在 Windows 与 macOS 27.0 (arm64) / Orca 1.4.320 完成离线校验/单测验证（未在 Mac 发起真实生图消耗额度）；Linux 暂不支持系统图片剪贴板复制。
 - 不包含 `imagegen` CLI 与 Antigravity CLI 本体，也不包含任何 API 密钥。
 - 不包含 TypeScript 源码与 `.orca/types`（原目录中的生成类型文件未纳入开源仓库）。
 - 0.10.0 每次只生成 1 张，质量/背景/数量不在界面暴露。

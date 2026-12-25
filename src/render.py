@@ -43,6 +43,10 @@ def service_unavailable(message):
     return bool(re.search(r'^openai\.\w+: Error code: 503\b', message, re.M) and 'no available compatible accounts' in message.lower())
 
 
+def _creationflags():
+    return getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
+
+
 def _save_preview(im, path):
     base = im.convert("RGBA")
     for edge, quality in ((720, 82), (640, 78), (560, 74), (480, 70), (400, 66), (320, 62), (240, 58), (200, 50), (160, 42)):
@@ -68,7 +72,6 @@ def _save_png(data, path):
 def run(d, saved):
     import nano_banana
     from models import config, discover, AUTO_PRIORITY, MODEL_RE
-    from PIL import Image, ImageOps
     GOOGLE_MODEL = nano_banana.MODEL_ID
 
     def state(status, **kw):
@@ -81,6 +84,7 @@ def run(d, saved):
         Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "skills/.system/imagegen/scripts/image_gen.py"
     )
     wrapper = Path(__file__).with_name("cli_run.py")
+    Image = ImageOps = None
 
     def finish_from_files(model, wanted, google=False, notices=None):
         saved.mkdir(parents=True, exist_ok=True)
@@ -156,7 +160,7 @@ def run(d, saved):
                "--n", "1",
                "--output-format", "png", "--out-dir", str(d), *cli_args]
         return subprocess.run(cmd, env=env, cwd=d, capture_output=True,
-                              creationflags=subprocess.CREATE_NO_WINDOW, timeout=600)
+                              creationflags=_creationflags(), timeout=600)
 
     def fail_openai(msg, model):
         code = re.findall(r"^openai\.\w+: Error code: (\d{3})\b", msg, re.M)
@@ -171,6 +175,15 @@ def run(d, saved):
     prompt = ""
     opts = {}
     try:
+        try:
+            from PIL import Image as _Image, ImageOps as _ImageOps
+            Image, ImageOps = _Image, _ImageOps
+        except ImportError:
+            state(
+                "failed",
+                message="缺少 Python 依赖 Pillow；请运行 pip3 install -r requirements.txt（或使用虚拟环境并通过 STUDIO_PYTHON 指定 Python）。",
+            )
+            return
         try:
             opts = json.loads((d / "settings.json").read_text("utf8"))
         except Exception:

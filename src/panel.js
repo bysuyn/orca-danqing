@@ -375,7 +375,7 @@ async function display(s,item){
       }catch(e){
         console.error('[image-studio] action failed',action,e);
         if(action==='saveAs')note('另存为失败：请检查保存位置或重试。','failed');
-        else if(action==='copy')note('复制失败：请检查原文件或重试。','failed');
+        else if(action==='copy')note(String(e?.message||'').includes('暂不支持复制图片')?'当前平台暂不支持复制图片，请使用另存为。':'复制失败：请检查原文件或重试。','failed');
         else if(action==='confirmDelete')note('删除确认失败，请重试。','failed');
       }finally{b.disabled=false}
     };buttons.append(b)

@@ -1,5 +1,19 @@
 # 更新日志
 
+## 0.10.1 — macOS 适配与跨平台完善（2026-12-26）
+
+### 跨平台与 macOS 适配
+
+- **macOS PNG 剪贴板复制**：保留原有 Windows PowerShell 逻辑不变；在 `process.platform === 'darwin'` 分支使用 `execFile` 调用 `/usr/bin/osascript` 并通过 `on run argv` 参数传递 PNG 路径写入 `«class PNGf»` 剪贴板，避免路径注入与引号转义问题；Linux/其他平台返回清晰的不支持提示并同步补充 `src/i18n.js` 英文文案。
+- **跨平台数据与缓存目录**：新增 `src/platform.mjs` 统一解析任务目录——Windows 保持 `%LOCALAPPDATA%\OrcaImageStudio\jobs-v2`（回退系统临时目录），macOS 使用 `~/Library/Application Support/OrcaImageStudio/jobs-v2`，Linux 使用 `${XDG_DATA_HOME:-~/.local/share}/OrcaImageStudio/jobs-v2`。
+- **macOS / Linux Python 与 `agy` 探测优化**：
+  - Python 探测保留 `STUDIO_PYTHON` 最高优先级，macOS 新增 `/opt/homebrew/bin/python3`、`/opt/homebrew/bin/python3.12`、`/opt/homebrew/bin/python3.11`、`/usr/local/bin/python3` 等候选；存在多个候选时优先选择能 `import PIL` 的解释器；缺失 Pillow 时在 `src/render.py` 给出明确提示（建议 `pip3 install -r requirements.txt` 或虚拟环境配合 `STUDIO_PYTHON`）。
+  - 修复 `src/render.py` 在非 Windows 平台访问 `subprocess.CREATE_NO_WINDOW` 的兼容性问题；确认 `src/models.py` 的 `winreg` 读取已受 `sys.platform == 'win32'` 保护。
+  - `src/nano_banana.py` 与 `skill/scripts/danqing_image.py` 在非 Windows 平台增加 `/opt/homebrew/bin/agy`、`/usr/local/bin/agy`、`~/.local/bin/agy` 探测，并在调用 `agy` 子进程时补齐 Homebrew/local `PATH`（避免 macOS GUI 启动 Orca 时缺失 `/opt/homebrew/bin`）。
+- **测试与实测记录**：
+  - 新增 `src/platform.test.mjs` 覆盖三平台数据目录解析、`osascript` 参数构造/路径校验以及 Python/Pillow 探测优先级。
+  - 已在 macOS 27.0 (arm64) / Orca 1.4.320 完成离线校验、脚本语法/AST 检查、插件与 Skill 单元测试实测及 `osascript` 剪贴板环境验证；未在 Mac 发起真实生图 API 调用以避免消耗额度。
+
 ## 0.10.0 — 开源首版（2026-12-26）
 
 ### 开源整理

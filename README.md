@@ -1,8 +1,8 @@
 # 丹青 · Orca Danqing
 
-> **状态：已发布（开源首版）。** 中文名「丹青」，英文名「Orca Danqing」，GitHub 公开仓库：[bysuyn/orca-danqing](https://github.com/bysuyn/orca-danqing)，许可证 MIT。当前版本 0.10.0。
+> **状态：已发布。** 中文名「丹青」，英文名「Orca Danqing」，GitHub 公开仓库：[bysuyn/orca-danqing](https://github.com/bysuyn/orca-danqing)，许可证 MIT。当前版本 0.10.1。
 
-**English abstract:** Orca Danqing (丹青) is a local-first Orca plugin (version 0.10.0) for prompt-to-image generation and reference-image editing. It provides six fixed size presets, reference-image editing (up to 16 images; up to 3 for Nano Banana), result history paging, save-as/export, and automatic Chinese/English UI. Image generation runs either through an OpenAI-compatible `gpt-image` relay using an installed `imagegen` CLI, or through Google Nano Banana using the local Antigravity CLI. The plugin talks to Orca only through the plugin bridge, opens no ports, collects no telemetry, and stores its own local state. The same repository also bundles a reusable Agent Skill under `skill/` for command-line agents. This repository is the public open-source release of version 0.10.0 under the GitHub repository `bysuyn/orca-danqing`.
+**English abstract:** Orca Danqing (丹青) is a local-first Orca plugin (version 0.10.1) for prompt-to-image generation and reference-image editing. It provides six fixed size presets, reference-image editing (up to 16 images; up to 3 for Nano Banana), result history paging, save-as/export, clipboard copy on Windows and macOS, and automatic Chinese/English UI. Image generation runs either through an OpenAI-compatible `gpt-image` relay using an installed `imagegen` CLI, or through Google Nano Banana using the local Antigravity CLI. The plugin talks to Orca only through the plugin bridge, opens no ports, collects no telemetry, and stores its own local state. The same repository also bundles a reusable Agent Skill under `skill/` for command-line agents. This repository is the public open-source release under the GitHub repository `bysuyn/orca-danqing`.
 
 ---
 
@@ -27,7 +27,7 @@
 
 本项目是一个运行在 Orca 右侧栏中的原生插件：在 Orca 面板里输入提示词即可生成图片，也可以拖入、粘贴或选择参考图来编辑图片。它使用 Orca 官方插件接口（`manifestVersion: 2`、`pluginApi: 1`、`execution: "trusted-worker"`），不启动网页服务、不监听端口。
 
-当前版本（0.10.0）基于本机已安装版本整理为开源发布版，主要变化是：清理了本机绝对路径与个人引用，把本机相关路径改为环境变量/自动探测，并补齐开源仓库文档。核心行为与 0.10.0 保持一致。
+当前版本（0.10.1）在 0.10.0 开源版基础上补充了 macOS 剪贴板（`osascript`）、跨平台数据目录（Windows `LOCALAPPDATA` / macOS `Application Support` / Linux `XDG_DATA_HOME`）以及 macOS Homebrew Python 与 `agy` 自动探测支持，并已在 macOS 27.0 (arm64) / Orca 1.4.320 完成离线校验、语法检查与单元测试实测（未在 Mac 发起真实生图消耗额度）。
 
 项目中文名为「丹青」，英文名为「Orca Danqing」，GitHub 仓库为 `bysuyn/orca-danqing`；命名审核记录与候选历史见 [docs/NAMING.md](docs/NAMING.md)。
 
@@ -40,7 +40,7 @@
 - **OpenAI 兼容 gpt-image 路线**：通过本机 `imagegen` CLI 调用 OpenAI 兼容接口（模型目录实时读取 `/models`）。
 - **Google Nano Banana 路线**：通过本机 Antigravity CLI 的 `image-generator` 子代理生成；依赖本机 Antigravity 登录状态，不需要在插件里填 Google 密钥。
 - **结果历史翻页**：浏览历史生成结果（最多 500 条），记忆上次查看的位置；上一张/下一张逐张翻页。
-- **结果操作**：在当前窗口预览、复制图片（Windows）、另存为、删除（带 60 秒二次确认，只删除选中的那一张 PNG）。
+- **结果操作**：在当前窗口预览、复制图片（Windows / macOS）、另存为、删除（带 60 秒二次确认，只删除选中的那一张 PNG）。
 - **中英文界面**：跟随 Orca 语言自动切换中文/英文文案。
 - **本地优先**：提示词、参考图临时文件在任务完成后清除；任务缓存超过 7 天自动清理（最近一次任务除外）；无遥测、无端口。
 
@@ -76,12 +76,12 @@ python -m unittest discover -s tests -v
 | --- | --- | --- |
 | Orca | `>= 1.4.291` | 见 `orca-plugin.json` 的 `engines.orca` |
 | Node.js | 由 Orca 宿主提供 | 插件本身不依赖任何 npm 包，无需 `npm install` |
-| Python | 3.10+（已在 3.14 测试） | 渲染与模型目录探测脚本使用；可用 `STUDIO_PYTHON` 指定 |
-| Python 包 | `Pillow`（见 `requirements.txt`） | 图像解码、预览缩略图、PNG 保存 |
+| Python | 3.10+（已在 Windows 3.14 及 macOS 3.9/3.12 校验） | 渲染与模型目录探测脚本使用；macOS 建议安装 Homebrew Python（如 `python3.12`），可用 `STUDIO_PYTHON` 指定 |
+| Python 包 | `Pillow`（见 `requirements.txt`） | 图像解码、预览缩略图、PNG 保存；macOS 默认 Python 不预装 Pillow，请先 `pip3 install -r requirements.txt`（或使用虚拟环境） |
 | OpenAI 兼容接口 | 可选 | 使用 gpt-image 路线时需配置 `OPENAI_BASE_URL`、`OPENAI_API_KEY`，并安装兼容的 `imagegen` CLI |
 | `imagegen` CLI | 可选 | 外部 CLI，不随本仓库分发；默认从 Codex 目录查找，可用 `STUDIO_IMAGEGEN_CLI` 指定 |
-| Antigravity CLI（`agy`） | 可选 | 使用 Nano Banana 路线时需要，且需已登录 Antigravity |
-| Windows PowerShell | Windows 下「复制图片」需要 | 使用系统自带 `System.Windows.Forms` / `System.Drawing` |
+| Antigravity CLI（`agy`） | 可选 | 使用 Nano Banana 路线时需要，且需已登录 Antigravity；macOS 自动探测 `/opt/homebrew/bin/agy` 与 `/usr/local/bin/agy` |
+| 剪贴板工具 | Windows / macOS 下「复制图片」需要 | Windows 使用系统自带 PowerShell（`System.Windows.Forms` / `System.Drawing`）；macOS 使用系统自带 `/usr/bin/osascript`；Linux 暂不支持复制图片，请使用「另存为」 |
 
 > 两条生图路线互不强制：只配置 OpenAI 接口也能使用；只登录了 Antigravity 时，「自动」在检测到 OpenAI 未配置时会改用 Nano Banana。
 
@@ -125,10 +125,10 @@ python -m unittest discover -s tests -v
 
 | 位置 | 内容 |
 | --- | --- |
-| `%LOCALAPPDATA%\OrcaImageStudio\jobs-v2\`（无 `LOCALAPPDATA` 时为系统临时目录下） | 任务状态、提示词、参考图分块、设置、预览缩略图；`latest` 记录最近任务 |
-| `%LOCALAPPDATA%\OrcaImageStudio\panel-prefs.json` | 最近选择的模型 |
-| `%LOCALAPPDATA%\OrcaImageStudio\panel-history.json` | 历史翻页记住的位置 |
-| `%LOCALAPPDATA%\OrcaImageStudio\panel-language.json` | 界面语言偏好（保留的接口） |
+| 任务与缓存目录（`<数据根目录>/OrcaImageStudio/jobs-v2/`）<br>Windows：`%LOCALAPPDATA%`（缺省时为系统临时目录）<br>macOS：`~/Library/Application Support`<br>Linux：`$XDG_DATA_HOME` 或 `~/.local/share` | 任务状态、提示词、参考图分块、设置、预览缩略图；`latest` 记录最近任务 |
+| `<数据根目录>/OrcaImageStudio/panel-prefs.json` | 最近选择的模型 |
+| `<数据根目录>/OrcaImageStudio/panel-history.json` | 历史翻页记住的位置 |
+| `<数据根目录>/OrcaImageStudio/panel-language.json` | 界面语言偏好（保留的接口） |
 | `STUDIO_OUTPUT_DIR`，未设置时默认为 `~/Pictures/ImageStudio` | 原图结果 PNG，命名 `绘图-<任务UUID>-<序号>.png` |
 | Antigravity 自身目录（默认 `~/.gemini/antigravity-cli`） | 仅在调用 Nano Banana 时读写；任务创建的会话记录在任务结束后清理 |
 
@@ -143,9 +143,9 @@ python -m unittest discover -s tests -v
 | `OPENAI_BASE_URL` | OpenAI 兼容接口地址（必须以 `/` 结尾与否均可；仅允许 `https://`，或本机 `http://localhost` / `127.0.0.1` / `::1`；不允许内嵌用户名密码、查询串或片段） | 无 |
 | `OPENAI_API_KEY` | 对应接口的 API Key | 无 |
 | `STUDIO_IMAGEGEN_CLI` | `image_gen.py` 的完整路径 | `%CODEX_HOME%\skills\.system\imagegen\scripts\image_gen.py`（未设 `CODEX_HOME` 时为 `~/.codex/...`） |
-| `STUDIO_PYTHON` | Python 可执行文件路径 | 自动探测（Windows 优先 `%LOCALAPPDATA%\Python\pythoncore-*\python.exe`、`%LOCALAPPDATA%\Programs\Python\Python3*\python.exe`，其次 PATH 中的 `python`/`py`） |
+| `STUDIO_PYTHON` | Python 可执行文件路径 | 自动探测（最高优先级；Windows 优先 `%LOCALAPPDATA%\Python` / `Programs\Python` 与 PATH；macOS 探测 `/opt/homebrew/bin/python3`、`python3.12`、`python3.11`、`/usr/local/bin/python3` 及 PATH；多候选时优先选已安装 Pillow 的解释器） |
 | `STUDIO_OUTPUT_DIR` | 原图保存目录 | `~/Pictures/ImageStudio` |
-| `STUDIO_AGY_BIN` | Antigravity CLI 可执行文件路径 | PATH 中的 `agy`，或 `~/.gemini/bin/agy(.exe)` |
+| `STUDIO_AGY_BIN` | Antigravity CLI 可执行文件路径 | PATH 中的 `agy`、`~/.gemini/bin/agy(.exe)`，以及 macOS/Linux 下的 `/opt/homebrew/bin/agy`、`/usr/local/bin/agy`、`~/.local/bin/agy` |
 | `STUDIO_AGY_HOME` | Antigravity CLI 状态目录 | `~/.gemini/antigravity-cli` |
 
 ### OpenAI 兼容 gpt-image 路线
@@ -199,7 +199,7 @@ python -m unittest discover -s tests -v
 
 - 每次生成 1 张，原图自动保存到输出目录，文件名 `绘图-<任务UUID>-<序号>.png`；历史列表只显示状态完成、未被删除且文件仍存在的记录（最多 500 条，按时间倒序）。
 - 底部翻页条可逐张浏览历史，并记住上次位置；手动移动或删除输出文件后，对应记录将不再出现在历史中。
-- 「在 Orca 打开」实际是在面板内弹出当前窗口预览；「复制图片」在 Windows 下把 PNG 写入剪贴板；「另存为」通过 Orca 的保存对话框导出（导出前会校验原文件 SHA-256，若原文件被改动会拒绝）；「删除」需要 60 秒内二次确认，只删除当前这张 PNG 及其缩略图，不影响其他结果。
+- 「在 Orca 打开」实际是在面板内弹出当前窗口预览；「复制图片」在 Windows 下通过 PowerShell、在 macOS 下通过 `/usr/bin/osascript` 把 PNG 写入剪贴板（Linux 暂不支持复制图片，请使用另存为）；「另存为」通过 Orca 的保存对话框导出（导出前会校验原文件 SHA-256，若原文件被改动会拒绝）；「删除」需要 60 秒内二次确认，只删除当前这张 PNG 及其缩略图，不影响其他结果。
 - 同一时间只允许一个任务运行；上次任务若因异常中断超过 18 分钟，会被视为失败并允许重新生成。
 - 界面语言跟随 Orca 语言（中文/英文）自动切换。
 
@@ -209,7 +209,9 @@ python -m unittest discover -s tests -v
 中文名「丹青」，英文名「Orca Danqing」，GitHub 公开仓库 `bysuyn/orca-danqing`（MIT）。命名过程、候选名称与改名工具说明见 [docs/NAMING.md](docs/NAMING.md)。
 
 **支持 macOS / Linux 吗？**
-当前以 Windows 为主要测试环境：复制图片依赖 Windows PowerShell，Antigravity CLI 默认路径为 `~/.gemini/...`。macOS/Linux 未做完整验证；Python/Node 部分基本可移植，但剪贴板、Antigravity 路径与默认输出目录需要按 [docs/CONFIGURATION.md](docs/CONFIGURATION.md) 调整。
+已支持 Windows 与 macOS：
+- **macOS**：已在 **macOS 27.0 (arm64) / Orca 1.4.320** 完成插件校验（`orca plugin validate`）、JS/Python 语法与 AST 检查、插件单元测试与 Skill 22 项离线单元测试，并实测 `osascript` 剪贴板环境可用；为避免消耗额度，未在 Mac 上发起真实生图 API 调用。macOS 复制图片使用 `/usr/bin/osascript`，任务数据保存在 `~/Library/Application Support/OrcaImageStudio/jobs-v2`，并自动探测 Homebrew Python 与 `/opt/homebrew/bin/agy`、`/usr/local/bin/agy`。注意 macOS 系统与 Homebrew Python 默认不预装 Pillow，建议安装 Homebrew Python（3.12+）并在虚拟环境或对应 Python 中运行 `pip3 install -r requirements.txt`（必要时通过 `STUDIO_PYTHON` 指定解释器）。
+- **Linux**：任务数据保存在 `$XDG_DATA_HOME/OrcaImageStudio/jobs-v2`（默认 `~/.local/share/OrcaImageStudio/jobs-v2`）；当前暂不支持「复制图片」到系统剪贴板，请使用「另存为」导出 PNG。
 
 **提示“当前接口配置不完整”**
 检查 `OPENAI_BASE_URL`、`OPENAI_API_KEY` 是否同时设置，且地址满足 HTTPS/本机 HTTP 限制；修改用户环境变量后请重启 Orca 或重新打开面板/插件，让新环境变量生效。
@@ -217,8 +219,8 @@ python -m unittest discover -s tests -v
 **提示“未找到已安装的 imagegen CLI”**
 默认查找 `%CODEX_HOME%\skills\.system\imagegen\scripts\image_gen.py`（或 `~/.codex/...`）。请安装兼容的 imagegen CLI，或设置 `STUDIO_IMAGEGEN_CLI` 指向实际脚本路径。
 
-**提示“本机 Python 后台未能完成任务”/“未能连接绘图后台”**
-确认已安装 Python 3.10+ 与 Pillow（`py -m pip install -r requirements.txt`），并确认 `STUDIO_PYTHON` 或 PATH 可用；任务等待超过 10 分钟会超时失败。
+**提示“本机 Python 后台未能完成任务”/“缺少 Python 依赖 Pillow”/“未能连接绘图后台”**
+确认已安装 Python 3.10+ 与 Pillow（Windows：`py -m pip install -r requirements.txt`；macOS/Linux：`pip3 install -r requirements.txt` 或在虚拟环境中安装并设置 `STUDIO_PYTHON`），并确认 `STUDIO_PYTHON` 或 PATH 可用；任务等待超过 10 分钟会超时失败。
 
 **Nano Banana 不可用或提示未登录**
 先在 Orca 的 Antigravity 账户中完成登录，并确认终端里 `agy --version`、`agy models` 能正常返回；如果 CLI 不在默认位置，设置 `STUDIO_AGY_BIN`。额度/频率限制（429/配额）会映射为明确提示，过一会再试。
@@ -233,13 +235,13 @@ python -m unittest discover -s tests -v
 0.10.0 按确认结果把尺寸收敛为 6 项；旧尺寸会明确报错而不是静默替换，以避免结果与选择不一致。
 
 **输出文件在哪里？会占满磁盘吗？**
-原图保存在 `STUDIO_OUTPUT_DIR`（默认 `~/Pictures/ImageStudio`），不会自动清理，请自行管理；任务缓存（提示词、参考图、缩略图）位于 `%LOCALAPPDATA%\OrcaImageStudio\jobs-v2`，超过 7 天的非最近任务会在插件启动时清理。
+原图保存在 `STUDIO_OUTPUT_DIR`（默认 `~/Pictures/ImageStudio`），不会自动清理，请自行管理；任务缓存（提示词、参考图、缩略图）在 Windows 位于 `%LOCALAPPDATA%\OrcaImageStudio\jobs-v2`、macOS 位于 `~/Library/Application Support/OrcaImageStudio/jobs-v2`、Linux 位于 `${XDG_DATA_HOME:-~/.local/share}/OrcaImageStudio/jobs-v2`，超过 7 天的非最近任务会在插件启动时清理。
 
 **英文界面不完整？**
 英文文案由 `src/i18n.js` 的中文原文映射而来；若新增中文提示而漏加映射，会显示英文兜底句。欢迎通过 Issue/PR 补充。
 
 **有哪些基础检查？**
-本仓库包含基础选项单元测试 `src/options.test.mjs`（可用 `orca plugin test . --json` 运行），以及 `node --check`、`python -B -c "compile(...)"`、`orca plugin validate . --json` 与 `tools/check-release.ps1`。原验收脚本涉及本机路径与真实接口调用，不适合直接公开，未纳入仓库。
+本仓库包含基础选项单元测试 `src/options.test.mjs` 与跨平台路径/剪贴板/Python 探测测试 `src/platform.test.mjs`（均可通过 `orca plugin test . --json` 运行），以及 `node --check`、`python -B -c "compile(...)"`、`skill/` 22 项离线测试、`orca plugin validate . --json` 与 `tools/check-release.ps1`。原验收脚本涉及本机路径与真实接口调用，不适合直接公开，未纳入仓库。
 
 ## 隐私与安全声明
 
@@ -259,7 +261,9 @@ python -m unittest discover -s tests -v
 .
 ├─ orca-plugin.json          # Orca 插件清单（丹青 / Orca Danqing）
 ├─ src/
-│  ├─ worker.mjs             # 后台入口：任务、偏好、历史、导出、删除
+│  ├─ worker.mjs             # 后台入口：任务、偏好、历史、导出、复制、删除
+│  ├─ platform.mjs           # 跨平台数据目录、macOS 剪贴板参数、Python 探测
+│  ├─ platform.test.mjs      # 跨平台缓存目录、剪贴板参数与 Python 探测单测
 │  ├─ options.mjs            # 模型与 6 项尺寸校验
 │  ├─ options.test.mjs       # 基础尺寸/选项单元测试（orca plugin test）
 │  ├─ panel.html             # 面板结构

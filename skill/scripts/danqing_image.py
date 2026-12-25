@@ -186,6 +186,12 @@ def find_agy(explicit=None):
     home = Path.home()
     for name in ("agy.exe", "agy"):
         candidates.append(str(home / ".gemini" / "bin" / name))
+    if os.name != "nt":
+        candidates.extend([
+            "/opt/homebrew/bin/agy",
+            "/usr/local/bin/agy",
+            str(home / ".local" / "bin" / "agy"),
+        ])
     for candidate in candidates:
         path = Path(candidate).expanduser()
         if path.is_file():

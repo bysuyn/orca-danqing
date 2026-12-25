@@ -7,15 +7,28 @@
 1. 确认 Orca 版本满足 `>= 1.4.291`。
 2. 准备 Python 3.10+ 并安装 Pillow：
 
-   ```sh
-   py -m pip install -r requirements.txt
-   ```
+   - **Windows**：
 
-   如果 `python` 不在 PATH 中，安装后设置 `STUDIO_PYTHON` 指向 `python.exe`（Windows）。
+     ```sh
+     py -m pip install -r requirements.txt
+     ```
+
+   - **macOS**（推荐 Homebrew Python 3.12+，系统默认 `/usr/bin/python3` 与 Homebrew Python 均不预装 Pillow）：
+
+     ```sh
+     # 建议使用独立虚拟环境，并通过 STUDIO_PYTHON 指向虚拟环境中的 python3
+     /opt/homebrew/bin/python3.12 -m venv ~/.venvs/orca-danqing
+     ~/.venvs/orca-danqing/bin/pip install -r requirements.txt
+     # 或直接安装到你使用的 Python 3 环境：
+     pip3 install -r requirements.txt
+     ```
+
+   如果 `python` 不在 PATH 中，或希望固定虚拟环境解释器，设置 `STUDIO_PYTHON` 指向对应的 `python.exe`（Windows）或 `python3`（macOS / Linux）。插件在多候选 Python 共存时会优先选用已安装 Pillow 的解释器。
 3. 按需配置生图路线：
    - gpt-image：设置 `OPENAI_BASE_URL`、`OPENAI_API_KEY`，并安装兼容的 `imagegen` CLI（或用 `STUDIO_IMAGEGEN_CLI` 指定路径）；
-   - Nano Banana：在 Orca 中登录 Antigravity，确认 `agy --version` 与 `agy models` 可用。
+   - Nano Banana：在 Orca 中登录 Antigravity，确认 `agy --version` 与 `agy models` 可用（macOS GUI 启动的 Orca 会自动探测 `/opt/homebrew/bin/agy` 与 `/usr/local/bin/agy`）。
 4. 可选：设置 `STUDIO_OUTPUT_DIR` 指定原图保存目录（默认 `~/Pictures/ImageStudio`）。
+5. 平台说明：已在 macOS 27.0 (arm64) / Orca 1.4.320 完成离线校验、语法与单元测试实测（未在 Mac 上发起真实生图消耗额度）。Windows 复制图片使用 PowerShell，macOS 使用 `/usr/bin/osascript`，Linux 请使用「另存为」。
 
 ## 2. 校验插件
 
@@ -37,7 +50,7 @@ orca plugin install . --json
 
 安装时 Orca 会显示权限与批准指纹；确认内容与 `docs/PRIVACY.md` 描述一致后再批准。安装后插件通常以 `local.image-studio` 标识出现。
 
-如果本机已经安装了同名插件（例如 0.10.0），请先评估是否需要保留现有版本；如需回退，先备份已安装目录与 `%LOCALAPPDATA%\OrcaImageStudio`（或你配置的 `STUDIO_OUTPUT_DIR`）下的相关数据，再决定是否升级/替换。
+如果本机已经安装了同名插件（例如 0.10.0），请先评估是否需要保留现有版本；如需回退，先备份已安装目录与插件数据目录（Windows `%LOCALAPPDATA%\OrcaImageStudio`、macOS `~/Library/Application Support/OrcaImageStudio`、Linux `${XDG_DATA_HOME:-~/.local/share}/OrcaImageStudio`，以及你配置的 `STUDIO_OUTPUT_DIR`），再决定是否升级/替换。
 
 ## 4. 打开面板
 
@@ -62,7 +75,8 @@ orca plugin open local.image-studio --panel image-studio --json
 | --- | --- | --- |
 | 「当前接口配置不完整」 | 缺少 `OPENAI_BASE_URL` 或 `OPENAI_API_KEY`，或地址格式不合法 | 设置两个变量；地址需为 `https://` 或本机 `http://localhost`；重启 Orca |
 | 「未找到已安装的 imagegen CLI」 | 默认路径没有 `image_gen.py` | 安装兼容 CLI，或设置 `STUDIO_IMAGEGEN_CLI` |
-| 「本机 Python 后台未能完成任务」 | Python/Pillow 不可用、脚本异常、磁盘不可写 | 安装 Python+Pillow，设置 `STUDIO_PYTHON`；查看输出目录权限 |
+| 「本机 Python 后台未能完成任务」/「缺少 Python 依赖 Pillow」 | Python/Pillow 不可用、脚本异常、磁盘不可写 | 安装 Python+Pillow（`pip3 install -r requirements.txt` 或虚拟环境），设置 `STUDIO_PYTHON`；查看输出目录权限 |
+| 「当前平台暂不支持复制图片，请使用另存为。」 | Linux 等平台暂未接入系统图片剪贴板 | 使用「另存为」导出 PNG |
 | 「未能连接绘图后台」/超时 | 面板与后台通信失败、任务等待过久 | 重新打开面板；确认插件日志；缩短提示词或减少参考图 |
 | 「Antigravity 尚未登录」/「未找到或无法使用本机 Antigravity CLI」 | `agy` 未安装、未登录或状态目录不对 | 在 Orca 登录 Antigravity；检查 `agy --version`、`agy models`；必要时设置 `STUDIO_AGY_BIN`、`STUDIO_AGY_HOME` |
 | 「Nano Banana 额度或频率受限」 | 上游 429/额度用尽 | 稍后重试或换用 gpt-image 路线 |
@@ -78,9 +92,11 @@ orca plugin open local.image-studio --panel image-studio --json
 
 ```sh
 node --check src/worker.mjs
+node --check src/platform.mjs
 node --check src/options.mjs
 node --check src/panel.js
 node --check src/i18n.js
+orca plugin test . --json
 py -B -c "import pathlib; [compile(p.read_text('utf-8'), str(p), 'exec') for p in pathlib.Path('src').glob('*.py')]"
 orca plugin validate . --json
 ```

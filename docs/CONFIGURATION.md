@@ -9,13 +9,15 @@
 | `OPENAI_BASE_URL` | 使用 gpt-image 路线时必需 | 无 | OpenAI 兼容接口基础地址。只允许 `https://`；也允许本机 `http://localhost`、`http://127.0.0.1`、`http://[::1]`。不能包含用户名/密码、查询串或片段。 |
 | `OPENAI_API_KEY` | 使用 gpt-image 路线时必需 | 无 | 对应接口的 API Key；只保存在本机环境变量中，不要提交到仓库。 |
 | `STUDIO_IMAGEGEN_CLI` | 可选 | `${CODEX_HOME:-~/.codex}/skills/.system/imagegen/scripts/image_gen.py` | 兼容 `imagegen` CLI 的脚本路径。 |
-| `STUDIO_PYTHON` | 可选 | 自动探测 | Python 解释器路径；插件需要 Pillow。未设置时会尝试 Windows 用户目录常见安装位置，再尝试 PATH 中的 `python`/`py`。 |
+| `STUDIO_PYTHON` | 可选 | 自动探测 | Python 解释器路径（最高优先级）；插件需要 Pillow。未设置时：Windows 探测 `%LOCALAPPDATA%\Python` / `Programs\Python` 与 PATH；macOS 探测 PATH 及 `/opt/homebrew/bin/python3`、`python3.12`、`python3.11`、`/usr/local/bin/python3` 等候选；多候选时优先选能 `import PIL` 的解释器。 |
 | `STUDIO_OUTPUT_DIR` | 可选 | `~/Pictures/ImageStudio` | 原图 PNG 的保存目录；历史列表也从这里读取 `绘图-<任务UUID>-<序号>.png`。 |
-| `STUDIO_AGY_BIN` | 可选 | PATH 中 `agy`，或 `~/.gemini/bin/agy(.exe)` | Antigravity CLI 可执行文件。 |
+| `STUDIO_AGY_BIN` | 可选 | PATH 中 `agy`、`~/.gemini/bin/agy(.exe)`，以及 macOS/Linux `/opt/homebrew/bin/agy`、`/usr/local/bin/agy`、`~/.local/bin/agy` | Antigravity CLI 可执行文件。 |
 | `STUDIO_AGY_HOME` | 可选 | `~/.gemini/antigravity-cli` | Antigravity CLI 状态目录（含 `brain/`、`conversations/`）。 |
 | `GEMINI_API_KEY` / `GOOGLE_API_KEY` / `GOOGLE_APPLICATION_CREDENTIALS` | 可选 | 无 | 仅在模型目录中提示 Google 凭据是否已配置；当前 Nano Banana 路线实际通过本机 Antigravity CLI 登录态运行，不直接使用这些变量。 |
 
-> 路径中的 `~` 指当前用户主目录。Windows 上 `%LOCALAPPDATA%` 用于存放插件自己的任务缓存与偏好；若未定义则退回系统临时目录。
+> 路径中的 `~` 指当前用户主目录。插件任务缓存与偏好目录按平台区分：Windows 使用 `%LOCALAPPDATA%\OrcaImageStudio\jobs-v2`（未定义时退回系统临时目录）；macOS 使用 `~/Library/Application Support/OrcaImageStudio/jobs-v2`；Linux 使用 `${XDG_DATA_HOME:-~/.local/share}/OrcaImageStudio/jobs-v2`。
+>
+> macOS 平台说明：已在 macOS 27.0 (arm64) / Orca 1.4.320 完成离线校验、语法与单测实测（未在 Mac 发起真实生图消耗额度）。macOS 复制图片使用 `/usr/bin/osascript`，建议安装 Homebrew Python 与 Pillow（`pip3 install -r requirements.txt` 或虚拟环境配合 `STUDIO_PYTHON`）。
 
 ## 设置环境变量（PowerShell 示例）
 
@@ -98,7 +100,8 @@ generate|edit
 - 前置：本机已安装并登录 Antigravity（在 Orca 的 Antigravity 账户中登录）。可用性探测顺序：
   1. `STUDIO_AGY_BIN` 指向的文件存在；
   2. PATH 中的 `agy`；
-  3. `~/.gemini/bin/agy.exe`（Windows）或 `~/.gemini/bin/agy`。
+  3. `~/.gemini/bin/agy.exe`（Windows）或 `~/.gemini/bin/agy`；
+  4. 非 Windows 平台继续探测 `/opt/homebrew/bin/agy`、`/usr/local/bin/agy`、`~/.local/bin/agy`（兼容 GUI 启动的 Orca 进程 PATH 不含 Homebrew 目录的情况）。
 - 同时要求 Antigravity 状态目录存在（默认 `~/.gemini/antigravity-cli`，可用 `STUDIO_AGY_HOME` 覆盖）。
 - 探测命令：`agy --version`（5 秒）与 `agy models`（10 秒）；任一失败视为不可用/未登录。
 - 生成命令：`agy -p "<拼接后的指令>" --output-format stream-json --print-timeout 230s`，总超时 250 秒；工作目录为临时目录。

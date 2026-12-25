@@ -37,8 +37,15 @@ def agy_binary():
     if exe:
         return exe
     home = Path.home() / '.gemini' / 'bin'
-    for name in ('agy.exe', 'agy'):
-        p = home / name
+    candidates = [home / 'agy.exe', home / 'agy']
+    if os.name != 'nt':
+        # GUI-launched Orca on macOS/Linux may omit Homebrew or local bin directories from PATH.
+        candidates.extend([
+            Path('/opt/homebrew/bin/agy'),
+            Path('/usr/local/bin/agy'),
+            Path.home() / '.local' / 'bin' / 'agy',
+        ])
+    for p in candidates:
         if p.is_file():
             return str(p)
     return None
@@ -51,12 +58,34 @@ def antigravity_home():
 
 
 def _creationflags():
-    return getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+    return getattr(subprocess, 'CREATE_NO_WINDOW', 0) if os.name == 'nt' else 0
+
+
+def _subprocess_env(exe=None):
+    if os.name == 'nt':
+        return None
+    env = os.environ.copy()
+    parts = [p for p in env.get('PATH', '').split(os.pathsep) if p]
+    extras = []
+    if exe:
+        extras.append(str(Path(exe).parent))
+    extras.extend(['/opt/homebrew/bin', '/usr/local/bin'])
+    for d in extras:
+        if d and d not in parts and Path(d).is_dir():
+            parts.append(d)
+    env['PATH'] = os.pathsep.join(parts)
+    return env
 
 
 def _run_quiet(args, timeout):
     try:
-        return subprocess.run(args, capture_output=True, timeout=timeout, creationflags=_creationflags())
+        return subprocess.run(
+            args,
+            capture_output=True,
+            timeout=timeout,
+            env=_subprocess_env(args[0] if args else None),
+            creationflags=_creationflags(),
+        )
     except Exception:
         return None
 
@@ -192,7 +221,7 @@ def generate(prompt, refs, size, timeout=250):
     try:
         cmd = [exe, '-p', text, '--output-format', 'stream-json', '--print-timeout', '230s']
         try:
-            proc = subprocess.run(cmd, cwd=tmp, capture_output=True, timeout=timeout, creationflags=_creationflags())
+            proc = subprocess.run(cmd, cwd=tmp, capture_output=True, timeout=timeout, env=_subprocess_env(exe), creationflags=_creationflags())
             out = proc.stdout.decode('utf-8', errors='replace')
             err = proc.stderr.decode('utf-8', errors='replace')
         except subprocess.TimeoutExpired as e:

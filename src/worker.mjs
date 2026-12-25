@@ -5,44 +5,18 @@ import {randomUUID,createHash} from 'node:crypto';
 import {spawn,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {settings,primary} from './options.mjs';
+import {resolveJobsRoot,resolvePython,macosClipboardArgs} from './platform.mjs';
 import {fileURLToPath} from 'node:url';
 
-const root=path.join(process.env.LOCALAPPDATA || os.tmpdir(),'OrcaImageStudio','jobs-v2');
+const root=resolveJobsRoot();
 // Full-size PNG results are written here; override with STUDIO_OUTPUT_DIR.
 const saved=process.env.STUDIO_OUTPUT_DIR
   ?path.resolve(process.env.STUDIO_OUTPUT_DIR)
   :path.join(os.homedir(),'Pictures','ImageStudio');
 const run=promisify(execFile), runOpts={windowsHide:true,timeout:25000,maxBuffer:256*1024};
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
-function findOnPath(names){
-  for(const dir of (process.env.PATH||'').split(path.delimiter)){
-    if(!dir)continue;
-    for(const name of names){
-      const candidate=path.join(dir,name);
-      try{if(fs.statSync(candidate).isFile())return candidate}catch{}
-    }
-  }
-  return null;
-}
-function resolvePython(){
-  const explicit=process.env.STUDIO_PYTHON||process.env.PYTHON;
-  if(explicit)return explicit;
-  const local=process.env.LOCALAPPDATA;
-  if(process.platform==='win32'&&local){
-    for(const base of [path.join(local,'Python'),path.join(local,'Programs','Python')]){
-      let dirs=[];
-      try{dirs=fs.readdirSync(base).sort().reverse()}catch{}
-      for(const dir of dirs){
-        const exe=path.join(base,dir,'python.exe');
-        try{if(fs.statSync(exe).isFile())return exe}catch{}
-      }
-    }
-  }
-  const onPath=findOnPath(process.platform==='win32'?['python.exe','py.exe']:['python3','python']);
-  if(onPath)return onPath;
-  return process.platform==='win32'?'py':'python3';
-}
-const python=resolvePython();
+let resolvedPython;
+const getPython=()=>resolvedPython||(resolvedPython=resolvePython());
 const runner=fileURLToPath(new URL('./render.py',import.meta.url));
 const byteCap=8*1024*1024, chunkCap=96*1024;
 const fail=s=>{throw Error(s)};
@@ -135,7 +109,7 @@ export default function activate(orca){
     return {mode};
   });
   bind('studio.models',async()=>{
-    try{const r=await run(python,['-B',fileURLToPath(new URL('./models.py',import.meta.url))],runOpts);lastCatalog=JSON.parse(r.stdout)}
+    try{const r=await run(getPython(),['-B',fileURLToPath(new URL('./models.py',import.meta.url))],runOpts);lastCatalog=JSON.parse(r.stdout)}
     catch{lastCatalog={available:false,error:'network',ids:[],known:[],primary:false,fallback:false,autoOrder:[],tested:[],otherImageIds:[],googleImageIds:[],googleChatIds:[],minimaxImageListed:false,googleCredentialConfigured:false,cliSupportsGoogleImage:false,googleNanoBanana:{available:false,reason:'network'}}}
     return lastCatalog;
   });
@@ -174,7 +148,7 @@ export default function activate(orca){
     const initialModel=d.opts.model==='auto'?(lastCatalog?.autoOrder?.[0]||(lastCatalog?.googleNanoBanana?.available?'google-nano-banana':primary)):d.opts.model;
     fs.writeFileSync(state,JSON.stringify({status:'running',model:initialModel}));
     fs.writeFileSync(path.join(root,'latest'),id);
-    const child=spawn(python,['-B',runner,dir,saved],{stdio:'ignore',windowsHide:true,shell:false});
+    const child=spawn(getPython(),['-B',runner,dir,saved],{stdio:'ignore',windowsHide:true,shell:false});
     const failed=()=>{if(snapshot(id).status==='running'){
       fs.writeFileSync(state,JSON.stringify({status:'failed',message:'本机 Python 后台未能完成任务，请检查运行环境。'}));
       for(const f of fs.readdirSync(dir))if(/^(?:prompt\.txt|ref-\d+\.bin|clean-\d+\.png)$/.test(f))fs.unlinkSync(path.join(dir,f));
@@ -186,7 +160,11 @@ export default function activate(orca){
     const s=snapshot(id), r=s.results?.find(x=>x.index===index&&!x.deleted);
     if(s.status!=='done'||!r||!Number.isInteger(index)||index<1||index>10)fail('结果不存在');
     const file=path.join(saved,'绘图-'+id+'-'+index+'.png');
-    if(fs.realpathSync.native(file).toLowerCase()!==file.toLowerCase()||!fs.lstatSync(file).isFile())fail('结果位置已改变');
+    const realSaved=fs.realpathSync.native(saved);
+    const expected=path.join(realSaved,'绘图-'+id+'-'+index+'.png');
+    const realFile=fs.realpathSync.native(file);
+    const same=process.platform==='win32'?realFile.toLowerCase()===expected.toLowerCase():realFile===expected;
+    if(!same||!fs.lstatSync(file).isFile())fail('结果位置已改变');
     if(verify&&createHash('sha256').update(fs.readFileSync(file)).digest('hex')!==r.sha256)fail('原文件已被更改');
     return {s,r,file};
   }
@@ -203,9 +181,17 @@ export default function activate(orca){
   });
   bind('studio.copy',async p=>{
     const {file}=asset(p,true);
-    const ps=path.join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe');
-    const cmd="$ErrorActionPreference='Stop';Add-Type -AssemblyName System.Windows.Forms,System.Drawing;$im=[Drawing.Image]::FromFile($env:STUDIO_RESULT_PNG);try{[Windows.Forms.Clipboard]::SetImage($im)}finally{$im.Dispose()}";
-    await run(ps,['-NoProfile','-NonInteractive','-STA','-Command',cmd],{...runOpts,env:{SystemRoot:process.env.SystemRoot,TEMP:os.tmpdir(),STUDIO_RESULT_PNG:file}});return {ok:true};
+    if(process.platform==='win32'){
+      const ps=path.join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe');
+      const cmd="$ErrorActionPreference='Stop';Add-Type -AssemblyName System.Windows.Forms,System.Drawing;$im=[Drawing.Image]::FromFile($env:STUDIO_RESULT_PNG);try{[Windows.Forms.Clipboard]::SetImage($im)}finally{$im.Dispose()}";
+      await run(ps,['-NoProfile','-NonInteractive','-STA','-Command',cmd],{...runOpts,env:{SystemRoot:process.env.SystemRoot,TEMP:os.tmpdir(),STUDIO_RESULT_PNG:file}});
+      return {ok:true};
+    }
+    if(process.platform==='darwin'){
+      await run('/usr/bin/osascript',macosClipboardArgs(file),{...runOpts,env:{...process.env,LANG:process.env.LANG||'en_US.UTF-8'}});
+      return {ok:true};
+    }
+    fail('当前平台暂不支持复制图片，请使用另存为。');
   });
   bind('studio.confirmDelete',p=>{asset(p,true);pending={id:p.id,index:p.index,token:randomUUID(),until:Date.now()+60000};return {token:pending.token}});
   bind('studio.delete',p=>{

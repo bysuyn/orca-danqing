@@ -9,7 +9,7 @@ Orca 面板（src/panel.*）
 worker.mjs（trusted-worker 后台）
    ├─ 读取/写入本地任务目录、偏好、历史位置
    ├─ 读取输出目录中的结果 PNG
-   ├─ 复制图片（Windows：PowerShell 写剪贴板）
+   ├─ 复制图片（Windows：PowerShell；macOS：`/usr/bin/osascript` 写剪贴板）
    └─ 启动 Python：render.py / models.py
          ├─ gpt-image 路线：调用本机 imagegen CLI → 用户配置的 OPENAI_BASE_URL
          └─ Nano Banana 路线：调用本机 Antigravity CLI（agy）→ 对应服务
@@ -44,7 +44,7 @@ worker.mjs（trusted-worker 后台）
 | `STUDIO_OUTPUT_DIR`（默认 `~/Pictures/ImageStudio`） | `绘图-<任务UUID>-<序号>.png` 原图 | 不自动清理，由用户管理 |
 | Antigravity 状态目录（默认 `~/.gemini/antigravity-cli`） | 任务创建的 `brain/<id>` 与 `conversations/<id>.db*` | 每次任务结束后仅清理本次新建的记录 |
 
-> 如果 `LOCALAPPDATA` 未定义（如部分非 Windows 环境），任务目录退回到系统临时目录下的 `OrcaImageStudio/jobs-v2`。
+> 任务数据根目录按平台区分：Windows 使用 `%LOCALAPPDATA%\OrcaImageStudio\jobs-v2`（未定义时退回系统临时目录）；macOS 使用 `~/Library/Application Support/OrcaImageStudio/jobs-v2`；Linux 使用 `${XDG_DATA_HOME:-~/.local/share}/OrcaImageStudio/jobs-v2`。
 
 ## 安全控制与边界
 
