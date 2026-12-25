@@ -1,0 +1,26 @@
+{
+  "manifestVersion": 2,
+  "id": "image-studio",
+  "name": "丹青",
+  "version": "0.10.0",
+  "description": "提示词绘图与参考图编辑",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "image-studio",
+        "title": "丹青",
+        "icon": "layers",
+        "entry": "src/panel.html",
+        "ui": "html",
+        "whenHidden": "keep"
+      }
+    ]
+  },
+  "capabilities": []
+}

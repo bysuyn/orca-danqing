@@ -1,0 +1,23 @@
+# Dependencies / build artifacts
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+
+# Local configuration and secrets (never commit real credentials)
+.env
+.env.*
+!.env.example
+
+# Orca generated development typings
+.orca/
+
+# Local output and runtime data
+output/
+generated/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
