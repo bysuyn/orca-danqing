@@ -1,11 +1,11 @@
 # 发布清单与发布记录
 
-> **本次发布已完成（2026-12-26）。** 名称审核通过：中文「丹青」，英文「Orca Danqing」；GitHub 公开仓库 `suyn231-sudo/orca-danqing`；许可证 MIT，版权主体 Suyn（苏烟）。本次发布未修改 `suyn231-sudo/suyn231-sudo` 的 profile README，也未改动当前已安装插件与用户生成结果。
+> **本次发布已完成（2026-12-26）。** 名称审核通过：中文「丹青」，英文「Orca Danqing」；GitHub 公开仓库 `bysuyn/orca-danqing`；许可证 MIT，版权主体 Suyn（苏烟）。本次发布未修改 `bysuyn/bysuyn` 的 profile README，也未改动当前已安装插件与用户生成结果。
 
 ## 本次发布记录
 
 - 名称：中文「丹青」 / 英文「Orca Danqing」
-- 仓库：<https://github.com/suyn231-sudo/orca-danqing>（public）
+- 仓库：<https://github.com/bysuyn/orca-danqing>（public）
 - 分支：`main`
 - 许可证：MIT；`LICENSE` 版权主体 `Suyn (苏烟)`
 - 发布前检查：
@@ -13,14 +13,14 @@
   - `node --check`（`worker.mjs`、`options.mjs`、`panel.js`、`i18n.js`）通过，Python 源码编译通过；
   - `orca plugin validate . --json`：`valid: true`，`errors: []`；插件名「丹青」，版本 `0.10.0`；
   - `orca plugin test . --json`：7 项测试全部通过（`src/options.test.mjs`）。
-- 未改动：`suyn231-sudo/suyn231-sudo` profile README、当前已安装的 `local.image-studio 0.10.0`、用户 `生成结果` 数据。
+- 未改动：`bysuyn/bysuyn` profile README、当前已安装的 `local.image-studio 0.10.0`、用户 `生成结果` 数据。
 - 提交哈希：见本仓库 `git log` 与发布时的交付报告。
 
 ## Skill 合并记录（2026-12-26）
 
-- 将原独立仓库 `suyn231-sudo/orca-danqing-skill` 的 Skill 内容合并到 `skill/` 子目录；保留兼容 Skill 名 `orca-danqing-skill`、脚本名 `scripts/danqing_image.py` / `scripts/cli_run.py`、环境变量 `DANQING_*` 与输出前缀 `danqing-`。
+- 将原独立仓库 `bysuyn/orca-danqing-skill` 的 Skill 内容合并到 `skill/` 子目录；保留兼容 Skill 名 `orca-danqing-skill`、脚本名 `scripts/danqing_image.py` / `scripts/cli_run.py`、环境变量 `DANQING_*` 与输出前缀 `danqing-`。
 - 检查：`tools/check-release.ps1` 扫描 32 个文本文件，0 处问题；Skill 离线单元测试 22 项全部通过；`orca plugin validate . --json` 通过（名称「丹青」，版本 `0.10.0`）；`orca plugin test . --json` 7 项全部通过。
-- 本次合并验证后删除重复仓库 `suyn231-sudo/orca-danqing-skill`，并把 profile README 中两条 Danqing 链接合并为一条：[Orca Danqing · 丹青插件与生图 Skill](https://github.com/suyn231-sudo/orca-danqing)。
+- 本次合并验证后删除重复仓库 `bysuyn/orca-danqing-skill`，并把 profile README 中两条 Danqing 链接合并为一条：[Orca Danqing · 丹青插件与生图 Skill](https://github.com/bysuyn/orca-danqing)。
 - 提交哈希：见本仓库 `git log` 与当次交付报告。
 
 ## 后续发布流程（供新版本复核）
@@ -69,17 +69,17 @@ git commit -m "Release 0.10.0"
 
 ### 4. 创建仓库并推送（需明确授权）
 
-- 确认仓库名可用后，在授权账号下创建公开仓库（本次为 `suyn231-sudo/orca-danqing`）：
+- 确认仓库名可用后，在授权账号下创建公开仓库（本次为 `bysuyn/orca-danqing`）：
   ```sh
-  gh repo create suyn231-sudo/orca-danqing --public --source . --remote origin --push
+  gh repo create bysuyn/orca-danqing --public --source . --remote origin --push
   ```
-- 不要同时修改或推送 `suyn231-sudo/suyn231-sudo` 的 profile README。
+- 不要同时修改或推送 `bysuyn/bysuyn` 的 profile README。
 - 按需在仓库设置中补充描述、topics 与 License 标识。
 
 ### 5. 发布后验证
 
 ```sh
-git clone https://github.com/suyn231-sudo/orca-danqing.git fresh-clone
+git clone https://github.com/bysuyn/orca-danqing.git fresh-clone
 orca plugin validate ./fresh-clone --json
 ```
 

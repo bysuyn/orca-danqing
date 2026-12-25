@@ -1,6 +1,6 @@
 # 丹青 · Orca Danqing 生图 Skill
 
-本目录是 [Orca Danqing（丹青）](https://github.com/suyn231-sudo/orca-danqing) 的 `skill/` 子目录，提供可复用的 Agent Skill（兼容名 `orca-danqing-skill`）：把丹青的本机生图与参考图编辑能力交给能执行命令的 AI 或用户。丹青的 Orca 插件源码位于仓库根目录，本目录只保留 Skill 文档、脚本与离线测试；原独立仓库 `orca-danqing-skill` 已合并到这里。
+本目录是 [Orca Danqing（丹青）](https://github.com/bysuyn/orca-danqing) 的 `skill/` 子目录，提供可复用的 Agent Skill（兼容名 `orca-danqing-skill`）：把丹青的本机生图与参考图编辑能力交给能执行命令的 AI 或用户。丹青的 Orca 插件源码位于仓库根目录，本目录只保留 Skill 文档、脚本与离线测试；原独立仓库 `orca-danqing-skill` 已合并到这里。
 
 > 兼容性：Skill 名 `orca-danqing-skill`、脚本路径 `scripts/danqing_image.py` 与 `scripts/cli_run.py`、环境变量 `DANQING_*`、输出前缀 `danqing-` 均保留，已有调用不需要改。
 
@@ -39,14 +39,14 @@ orca-danqing/                    # 仓库根目录：Orca 插件（orca-plugin.j
 项目级（复制或链接 `skill/` 到 `.agents/skills/orca-danqing-skill`）：
 
 ```bash
-git clone https://github.com/suyn231-sudo/orca-danqing.git
+git clone https://github.com/bysuyn/orca-danqing.git
 cp -r orca-danqing/skill .agents/skills/orca-danqing-skill
 ```
 
 全局（Codex 等）：
 
 ```bash
-git clone https://github.com/suyn231-sudo/orca-danqing.git
+git clone https://github.com/bysuyn/orca-danqing.git
 cp -r orca-danqing/skill ~/.codex/skills/orca-danqing-skill
 ```
 

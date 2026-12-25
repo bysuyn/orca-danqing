@@ -5,10 +5,10 @@
 - **状态**：已审核通过并发布（2026-12-26）
 - **中文名**：丹青
 - **英文名**：Orca Danqing
-- **GitHub 仓库**：`suyn231-sudo/orca-danqing`（公开）
+- **GitHub 仓库**：`bysuyn/orca-danqing`（公开）
 - **许可证**：MIT（版权主体见 `LICENSE`）
 - **显示名统一范围**：`orca-plugin.json` 的 `name` 与面板 `title`、`src/panel.html` 的 `<title>`、`src/i18n.js` 的英文映射（丹青 → Orca Danqing）、`README.md`、`LICENSE`、`CHANGELOG.md` 与 `docs/`。
-- 发布过程未修改 `suyn231-sudo/suyn231-sudo` 的 profile README；未改动当前已安装插件与用户生成结果。
+- 发布过程未修改 `bysuyn/bysuyn` 的 profile README；未改动当前已安装插件与用户生成结果。
 
 ## 历史候选名称
 
@@ -45,7 +45,7 @@
 ## 审核结论记录
 
 - 最终显示名：中文「丹青」，英文「Orca Danqing」
-- 最终 GitHub 仓库名（含 owner）：`suyn231-sudo/orca-danqing`（公开）
+- 最终 GitHub 仓库名（含 owner）：`bysuyn/orca-danqing`（公开）
 - 审核人 / 日期：苏烟 / 2026-12-26
 - 许可证与版权主体：MIT；Suyn（苏烟）
 - 备注：候选名称记录保留；本次发布未修改 profile README。

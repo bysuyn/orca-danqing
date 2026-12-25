@@ -11,7 +11,7 @@ metadata:
 
 把「丹青 / Orca Danqing」的本机生图能力交给任何能执行命令的 AI 或用户：用提示词出图、用参考图改图，并把结果保存到本地。本 Skill 不绑定某台电脑的绝对路径，所有路径都通过参数、环境变量或 `~` 相对路径确定。
 
-> 名称：中文「丹青」，英文「Orca Danqing」；仓库为 `suyn231-sudo/orca-danqing`，本 Skill 位于 `skill/` 子目录，Skill 名保留 `orca-danqing-skill` 以兼容已有调用。脚本文件名 `scripts/danqing_image.py`、环境变量 `DANQING_*`、输出前缀 `danqing-` 等也保留原样。
+> 名称：中文「丹青」，英文「Orca Danqing」；仓库为 `bysuyn/orca-danqing`，本 Skill 位于 `skill/` 子目录，Skill 名保留 `orca-danqing-skill` 以兼容已有调用。脚本文件名 `scripts/danqing_image.py`、环境变量 `DANQING_*`、输出前缀 `danqing-` 等也保留原样。
 >
 > 路径约定：下文命令默认在 `skill/` 目录内执行；若从仓库根目录执行，请把 `scripts/` 改为 `skill/scripts/`（离线测试请先 `cd skill` 再运行 `python -m unittest discover -s tests -v`）。安装到 `.agents/skills/orca-danqing-skill` 或 `~/.codex/skills/orca-danqing-skill` 后，直接在 Skill 目录内运行即可。
 

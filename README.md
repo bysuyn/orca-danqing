@@ -1,8 +1,8 @@
 # 丹青 · Orca Danqing
 
-> **状态：已发布（开源首版）。** 中文名「丹青」，英文名「Orca Danqing」，GitHub 公开仓库：[suyn231-sudo/orca-danqing](https://github.com/suyn231-sudo/orca-danqing)，许可证 MIT。当前版本 0.10.0。
+> **状态：已发布（开源首版）。** 中文名「丹青」，英文名「Orca Danqing」，GitHub 公开仓库：[bysuyn/orca-danqing](https://github.com/bysuyn/orca-danqing)，许可证 MIT。当前版本 0.10.0。
 
-**English abstract:** Orca Danqing (丹青) is a local-first Orca plugin (version 0.10.0) for prompt-to-image generation and reference-image editing. It provides six fixed size presets, reference-image editing (up to 16 images; up to 3 for Nano Banana), result history paging, save-as/export, and automatic Chinese/English UI. Image generation runs either through an OpenAI-compatible `gpt-image` relay using an installed `imagegen` CLI, or through Google Nano Banana using the local Antigravity CLI. The plugin talks to Orca only through the plugin bridge, opens no ports, collects no telemetry, and stores its own local state. The same repository also bundles a reusable Agent Skill under `skill/` for command-line agents. This repository is the public open-source release of version 0.10.0 under the GitHub repository `suyn231-sudo/orca-danqing`.
+**English abstract:** Orca Danqing (丹青) is a local-first Orca plugin (version 0.10.0) for prompt-to-image generation and reference-image editing. It provides six fixed size presets, reference-image editing (up to 16 images; up to 3 for Nano Banana), result history paging, save-as/export, and automatic Chinese/English UI. Image generation runs either through an OpenAI-compatible `gpt-image` relay using an installed `imagegen` CLI, or through Google Nano Banana using the local Antigravity CLI. The plugin talks to Orca only through the plugin bridge, opens no ports, collects no telemetry, and stores its own local state. The same repository also bundles a reusable Agent Skill under `skill/` for command-line agents. This repository is the public open-source release of version 0.10.0 under the GitHub repository `bysuyn/orca-danqing`.
 
 ---
 
@@ -29,7 +29,7 @@
 
 当前版本（0.10.0）基于本机已安装版本整理为开源发布版，主要变化是：清理了本机绝对路径与个人引用，把本机相关路径改为环境变量/自动探测，并补齐开源仓库文档。核心行为与 0.10.0 保持一致。
 
-项目中文名为「丹青」，英文名为「Orca Danqing」，GitHub 仓库为 `suyn231-sudo/orca-danqing`；命名审核记录与候选历史见 [docs/NAMING.md](docs/NAMING.md)。
+项目中文名为「丹青」，英文名为「Orca Danqing」，GitHub 仓库为 `bysuyn/orca-danqing`；命名审核记录与候选历史见 [docs/NAMING.md](docs/NAMING.md)。
 
 ## 功能特性
 
@@ -89,7 +89,7 @@ python -m unittest discover -s tests -v
 
 > 本次开源发布没有安装插件、没有重启 Orca，也没有改动当前已安装的 `local.image-studio 0.10.0`。如需安装本仓库版本，请先自行备份现有安装与插件数据，避免覆盖。
 
-1. 取得代码：`git clone https://github.com/suyn231-sudo/orca-danqing.git`，然后进入克隆后的目录。
+1. 取得代码：`git clone https://github.com/bysuyn/orca-danqing.git`，然后进入克隆后的目录。
 2. 校验插件：
 
    ```sh
@@ -206,7 +206,7 @@ python -m unittest discover -s tests -v
 ## 限制与常见问题
 
 **项目名称和仓库地址是什么？**
-中文名「丹青」，英文名「Orca Danqing」，GitHub 公开仓库 `suyn231-sudo/orca-danqing`（MIT）。命名过程、候选名称与改名工具说明见 [docs/NAMING.md](docs/NAMING.md)。
+中文名「丹青」，英文名「Orca Danqing」，GitHub 公开仓库 `bysuyn/orca-danqing`（MIT）。命名过程、候选名称与改名工具说明见 [docs/NAMING.md](docs/NAMING.md)。
 
 **支持 macOS / Linux 吗？**
 当前以 Windows 为主要测试环境：复制图片依赖 Windows PowerShell，Antigravity CLI 默认路径为 `~/.gemini/...`。macOS/Linux 未做完整验证；Python/Node 部分基本可移植，但剪贴板、Antigravity 路径与默认输出目录需要按 [docs/CONFIGURATION.md](docs/CONFIGURATION.md) 调整。
@@ -301,6 +301,6 @@ python -m unittest discover -s tests -v
 
 ## 项目名称与开源协议
 
-- **项目名称**：中文「丹青」，英文「Orca Danqing」；GitHub 仓库 `suyn231-sudo/orca-danqing`。命名审核记录与候选历史见 [docs/NAMING.md](docs/NAMING.md)。
+- **项目名称**：中文「丹青」，英文「Orca Danqing」；GitHub 仓库 `bysuyn/orca-danqing`。命名审核记录与候选历史见 [docs/NAMING.md](docs/NAMING.md)。
 - **许可证**：代码采用 **MIT License**（见 [LICENSE](LICENSE)，版权主体见 LICENSE）。生成的图片、以及 `imagegen` CLI、Antigravity CLI、OpenAI 兼容接口等第三方服务受其各自条款约束，不在本项目许可范围内。
 - 如未来希望加入明确的专利授权，可选 Apache-2.0；如希望衍生作品保持开源，可选 GPL-3.0；当前版本采用 MIT。
